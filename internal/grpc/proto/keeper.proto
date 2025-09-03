@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package grpc;
+
+option go_package = "internal/grpc/proto";
+
+import "google/protobuf/empty.proto";
+
+enum ContentType {
+  AUTH_DATA = 0;
+  BINARY = 1;
+  TEXT = 2;
+  CARD = 3;
+}
+
+message LoginPasswordPayload {
+  string login = 1;
+  string password = 2;
+}
+
+message ContentMeta {
+  string id = 1;
+  uint64 user_id = 2;
+  uint32 version = 3;
+  ContentType type = 4;
+  string metadata = 5;
+}
+
+message GetContentMetaResponse {
+  repeated ContentMeta content_meta = 1;
+}
+
+message GetContentRequest{
+  string id = 1;
+}
+
+message GetContentResponse {
+  string id = 1;
+  bytes chunk = 2;
+}
+
+message CreateContentRequest {
+  ContentType type = 1;
+  string metadata = 2;
+  bytes chunk = 3;
+}
+
+message UpdateContentRequest {
+  string id = 1;
+  uint32 version = 2;
+  string metadata = 3;
+  bytes chunk = 4;
+}
+
+message DeleteContentRequest {
+  string id = 1;
+}
+
+
+service GophKeeperAuthService {
+
+  rpc Register(LoginPasswordPayload) returns (google.protobuf.Empty);
+
+  rpc Authenticate(LoginPasswordPayload) returns (google.protobuf.Empty);
+}
+
+service GophKeeperService {
+
+  rpc GetUserContent(google.protobuf.Empty) returns (GetContentMetaResponse);
+
+  rpc GetContentByID(GetContentRequest) returns (stream GetContentResponse);
+
+  rpc CreateContent(stream CreateContentRequest) returns (ContentMeta);
+
+  rpc UpdateContent(stream UpdateContentRequest) returns (ContentMeta);
+
+  rpc DeleteContent(DeleteContentRequest) returns (google.protobuf.Empty);
+}
